@@ -18,3 +18,4 @@ env/
 
 # AI memory (local context, not committed)
 .memory/
+.PROJECT.md
