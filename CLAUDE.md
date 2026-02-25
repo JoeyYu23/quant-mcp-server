@@ -2,6 +2,13 @@
 
 Guidance for Claude Code when working with this repository.
 
+## On Session Start
+
+1. Read `.memory/CONTEXT.md` to load project context.
+2. Create session log: `.memory/sessions/YYYY-MM-DD-<topic>.md` — record all significant Q&A exchanges with timestamps (`### [HH:MM] User` → prompt, `### [HH:MM] Claude` → response summary + decisions + files modified).
+3. At session end: add Session Summary (completed, decisions, next steps) and update `.memory/DECISIONS.md` if new decisions were made.
+
+
 ## What This Is
 
 This is an **MCP server** (Model Context Protocol) that provides quantitative financial analysis tools to AI assistants like Claude. It exposes 8 tools for portfolio optimization, risk analysis, technical indicators, stock screening, backtesting, and efficient frontier computation.
