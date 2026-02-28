@@ -123,7 +123,10 @@ def compare_stocks(tickers: list[str], period: str = "1y") -> dict:
     if len(tickers) > 10:
         return {"error": "Maximum 10 tickers allowed"}
 
-    prices = _fetch_prices(tickers, period=period)
+    try:
+        prices = _fetch_prices(tickers, period=period)
+    except Exception as e:
+        return {"error": f"Failed to fetch price data: {e}"}
     daily_ret = prices.pct_change().dropna()
 
     comparisons = []
@@ -286,7 +289,10 @@ def portfolio_risk_report(
         return {"error": "Weights must sum to 1.0"}
 
     w = np.array(weights)
-    prices = _fetch_prices(tickers, period=period)
+    try:
+        prices = _fetch_prices(tickers, period=period)
+    except Exception as e:
+        return {"error": f"Failed to fetch price data: {e}"}
     daily_ret = prices.pct_change().dropna()
     port_ret = daily_ret.values @ w
 
@@ -353,7 +359,10 @@ def optimize_portfolio(
     if objective not in ("max_sharpe", "min_variance", "risk_parity", "max_return"):
         return {"error": f"Unknown objective: {objective}"}
 
-    prices = _fetch_prices(tickers, period=period)
+    try:
+        prices = _fetch_prices(tickers, period=period)
+    except Exception as e:
+        return {"error": f"Failed to fetch price data: {e}"}
     mu, cov = _annual_returns_cov(prices)
     n = len(tickers)
     rf = risk_free_rate
@@ -447,17 +456,17 @@ def screen_stocks(
             div_yield = info.get("dividendYield")
             sect = info.get("sector")
 
-            if min_market_cap and (not mcap or mcap < min_market_cap * 1e9):
+            if min_market_cap is not None and (not mcap or mcap < min_market_cap * 1e9):
                 continue
-            if max_pe_ratio and (not pe or pe > max_pe_ratio):
+            if max_pe_ratio is not None and (not pe or pe > max_pe_ratio):
                 continue
-            if min_dividend_yield and (not div_yield or div_yield < min_dividend_yield):
+            if min_dividend_yield is not None and (not div_yield or div_yield < min_dividend_yield):
                 continue
-            if min_return_1y and return_1y < min_return_1y:
+            if min_return_1y is not None and return_1y < min_return_1y:
                 continue
-            if max_volatility_1y and vol_1y > max_volatility_1y:
+            if max_volatility_1y is not None and vol_1y > max_volatility_1y:
                 continue
-            if sector and (not sect or sector.lower() not in sect.lower()):
+            if sector is not None and (not sect or sector.lower() not in sect.lower()):
                 continue
 
             results.append({
@@ -514,7 +523,10 @@ def backtest_strategy(
         return {"error": "transaction_cost_bps cannot be negative"}
 
     end = end_date or datetime.now().strftime("%Y-%m-%d")
-    prices = _fetch_prices(tickers, start=start_date, end=end)
+    try:
+        prices = _fetch_prices(tickers, start=start_date, end=end)
+    except Exception as e:
+        return {"error": f"Failed to fetch price data: {e}"}
     daily_ret = prices.pct_change().dropna()
     w = np.array(weights)
 
@@ -588,7 +600,10 @@ def efficient_frontier(
         return {"error": "Need at least 2 tickers"}
 
     num_points = max(5, min(50, num_points))
-    prices = _fetch_prices(tickers, period=period)
+    try:
+        prices = _fetch_prices(tickers, period=period)
+    except Exception as e:
+        return {"error": f"Failed to fetch price data: {e}"}
     mu, cov = _annual_returns_cov(prices)
     n = len(tickers)
     rf = risk_free_rate
